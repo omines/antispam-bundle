@@ -57,14 +57,14 @@ class FormProfileSubscriber implements EventSubscriberInterface, LoggerAwareInte
     }
 
     /**
-     * @return array<FormEvents::*, string>
+     * @return array<string, string|array{string, int}>
      */
     public static function getSubscribedEvents(): array
     {
         return [
             FormEvents::PRE_SET_DATA => 'onPreSetData',
             FormEvents::POST_SET_DATA => 'onPostSetData',
-            FormEvents::POST_SUBMIT => 'onPostSubmit',
+            FormEvents::POST_SUBMIT => ['onPostSubmit', -1],
         ];
     }
 
@@ -177,8 +177,7 @@ class FormProfileSubscriber implements EventSubscriberInterface, LoggerAwareInte
             return;
         }
 
-        $limiter = $this->profile->getRateLimiter($key);
-        if (null !== $limiter && !$limiter->consume()->isAccepted()) {
+        if (!$this->profile->consumeRateLimit($key)) {
             $message = $this->translator->trans('form.rate_limiter.exceeded', domain: AntiSpamBundle::TRANSLATION_DOMAIN);
             $form->addError(new AntiSpamFormError($message, 'form.rate_limiter.exceeded'));
         }

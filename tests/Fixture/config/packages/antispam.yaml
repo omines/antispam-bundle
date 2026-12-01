@@ -69,6 +69,10 @@ antispam:
       stealth: true
       rate_limiter: test_minute
 
+    rate_limited_hour_only:
+      stealth: false
+      rate_limiter: test_hour
+
     rate_limited_hourly:
       stealth: false
       rate_limiter: [test_minute_lenient, test_hour]

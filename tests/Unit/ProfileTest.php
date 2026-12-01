@@ -16,39 +16,45 @@ use Omines\AntiSpamBundle\AntiSpam;
 use Omines\AntiSpamBundle\Profile;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\RateLimiter\CompoundLimiter;
 
 #[CoversClass(Profile::class)]
 class ProfileTest extends KernelTestCase
 {
-    public function testProfileWithoutLimitersHasNoRateLimiter(): void
+    public function testProfileWithoutLimitersAlwaysAccepts(): void
     {
         $profile = $this->getProfile('empty');
 
-        $limiter = $profile->getRateLimiter('127.0.0.1');
+        $accepted = $profile->consumeRateLimit('127.0.0.1');
 
         self::assertFalse($profile->hasRateLimiter());
-        self::assertNull($limiter);
+        self::assertTrue($accepted);
     }
 
-    public function testProfileWithOneLimiterUsesItDirectly(): void
+    public function testProfileWithSingleLimiterRejectsOverLimit(): void
     {
         $profile = $this->getProfile('rate_limited');
 
-        $limiter = $profile->getRateLimiter('127.0.0.1');
+        $first = $profile->consumeRateLimit('127.0.0.1');
+        $second = $profile->consumeRateLimit('127.0.0.1');
 
         self::assertTrue($profile->hasRateLimiter());
-        self::assertNotNull($limiter);
-        self::assertNotInstanceOf(CompoundLimiter::class, $limiter);
+        self::assertTrue($first);
+        self::assertFalse($second);
     }
 
-    public function testProfileWithMultipleLimitersCombinesThem(): void
+    public function testRejectingLimiterDoesNotConsumeLaterLimiters(): void
     {
-        $profile = $this->getProfile('rate_limited_compound');
+        $compound = $this->getProfile('rate_limited_compound');
+        $hourOnly = $this->getProfile('rate_limited_hour_only');
 
-        $limiter = $profile->getRateLimiter('127.0.0.1');
+        $results = [];
+        for ($i = 0; $i < 5; ++$i) {
+            $results[] = $compound->consumeRateLimit('127.0.0.1');
+        }
+        $remaining = [$hourOnly->consumeRateLimit('127.0.0.1'), $hourOnly->consumeRateLimit('127.0.0.1')];
 
-        self::assertInstanceOf(CompoundLimiter::class, $limiter);
+        self::assertSame([true, false, false, false, false], $results);
+        self::assertSame([true, false], $remaining);
     }
 
     private function getProfile(string $name): Profile

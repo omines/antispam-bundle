@@ -13,8 +13,6 @@ declare(strict_types=1);
 namespace Omines\AntiSpamBundle;
 
 use Omines\AntiSpamBundle\EventSubscriber\FormProfileSubscriber;
-use Symfony\Component\RateLimiter\CompoundLimiter;
-use Symfony\Component\RateLimiter\LimiterInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Validator\Constraint;
@@ -94,15 +92,15 @@ class Profile
         return [] !== $this->rateLimiterFactories;
     }
 
-    public function getRateLimiter(string $key): ?LimiterInterface
+    public function consumeRateLimit(string $key): bool
     {
-        $limiters = array_map(fn (RateLimiterFactory|RateLimiterFactoryInterface $factory) => $factory->create($key), $this->rateLimiterFactories);
+        foreach ($this->rateLimiterFactories as $factory) {
+            if (!$factory->create($key)->consume()->isAccepted()) {
+                return false;
+            }
+        }
 
-        return match (count($limiters)) {
-            0 => null,
-            1 => $limiters[0],
-            default => new CompoundLimiter($limiters),
-        };
+        return true;
     }
 
     public function getStealth(): bool

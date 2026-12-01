@@ -29,9 +29,14 @@ final class RateLimiterReferencesPass implements CompilerPassInterface
             $references = $container->getDefinition($id)->getArguments()[self::LIMITERS_ARGUMENT] ?? [];
             foreach ($references as $reference) {
                 if (!$container->has((string) $reference)) {
-                    throw new InvalidConfigurationException(sprintf('Profile "%s" in the antispam configuration uses rate limiter "%s", which is not defined under framework.rate_limiter', mb_substr($id, mb_strlen('antispam.profile.')), mb_substr((string) $reference, mb_strlen('limiter.'))));
+                    throw new InvalidConfigurationException(sprintf('Profile "%s" in the antispam configuration uses rate limiter "%s", which is not defined under framework.rate_limiter. Rate limiters require the symfony/rate-limiter component to be installed and framework.rate_limiter to define the limiter', self::withoutPrefix($id, 'antispam.profile.'), self::withoutPrefix((string) $reference, 'limiter.')));
                 }
             }
         }
+    }
+
+    private static function withoutPrefix(string $value, string $prefix): string
+    {
+        return str_starts_with($value, $prefix) ? mb_substr($value, mb_strlen($prefix)) : $value;
     }
 }
