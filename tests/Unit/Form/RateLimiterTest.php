@@ -21,6 +21,8 @@ use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 #[CoversClass(FormProfileSubscriber::class)]
@@ -37,6 +39,18 @@ class RateLimiterTest extends KernelTestCase
         $error = $this->findAntiSpamError($second);
         self::assertCount(0, $first->getErrors(true));
         self::assertSame('form.rate_limiter.exceeded', $error?->getMessageTemplate());
+    }
+
+    public function testLimitIsTrackedPerClientIp(): void
+    {
+        $first = $this->submitFromIp('rate_limited', '203.0.113.10');
+        $sameIp = $this->submitFromIp('rate_limited', '203.0.113.10');
+        $otherIp = $this->submitFromIp('rate_limited', '203.0.113.20');
+
+        $error = $this->findAntiSpamError($sameIp);
+        self::assertCount(0, $first->getErrors(true));
+        self::assertSame('form.rate_limiter.exceeded', $error?->getMessageTemplate());
+        self::assertCount(0, $otherIp->getErrors(true));
     }
 
     public function testInvalidSubmissionsDoNotConsumeTokens(): void
@@ -129,6 +143,22 @@ class RateLimiterTest extends KernelTestCase
         foreach ($forms as $form) {
             self::assertCount(0, $form->getErrors(true));
         }
+    }
+
+    /**
+     * @return FormInterface<mixed>
+     */
+    private function submitFromIp(string $profile, string $ip): FormInterface
+    {
+        $requestStack = static::getContainer()->get('request_stack');
+        self::assertInstanceOf(RequestStack::class, $requestStack);
+        $requestStack->push(Request::create('/', 'POST', server: ['REMOTE_ADDR' => $ip]));
+
+        $form = $this->createForm($profile);
+        $form->submit(['name' => 'John']);
+        $requestStack->pop();
+
+        return $form;
     }
 
     /**
