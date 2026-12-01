@@ -69,6 +69,7 @@ final class Configuration
         ;
 
         // Add profile subsections
+        /** @var NodeBuilder $profile */
         self::addBannedMarkupSection($profile);
         self::addBannedPhrasesSection($profile);
         self::addBannedScriptsSection($profile);
