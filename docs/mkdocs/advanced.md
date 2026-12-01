@@ -81,4 +81,9 @@ The enabled state and the last result are reset between requests, and between te
 
 ## Using the form types and validators without profiles
 
-All components work standalone, without a profile. Add [`HoneypotType`](form/honeypot.md) and [`SubmitTimerType`](form/submit_timer.md) to a form like any other field, and apply the [validators](features.md#validators) as constraints on your own classes. Standalone components follow the global [`passive`](configuration.md#passive) and [`stealth`](configuration.md#stealth) settings, as they are not part of a profile.
+All components work standalone, without a profile. Add [`HoneypotType`](form/honeypot.md) and
+[`SubmitTimerType`](form/submit_timer.md) to a form like any other field, and apply the
+[validators](features.md#validators) as constraints on your own classes. Standalone validators follow the global
+[`passive`](configuration.md#passive) and [`stealth`](configuration.md#stealth) settings unless overridden on the
+constraint. Standalone form types follow the global `stealth` setting, but do not honor global `passive` mode without a
+profile; apply a passive profile to the containing form if their errors should not invalidate the submission.

@@ -38,8 +38,10 @@ $builder->add('email_address', HoneypotType::class);
 
 The field is not mapped to your data object, and is rendered as a text input hidden with the inline style `display:none`. A submission with a non-empty value is rejected with the error `form.honeypot.not_empty`, which can be [customized](../index.md#can-i-customize-the-error-messages) in the translation domain `antispam`.
 
-!!! warning "Errors are added to the field, which is hidden"
-    A rejected submission can only show its error at form level when the honeypot is used through a profile with `stealth` enabled. When using the field manually make sure its errors are displayed somewhere, as the field itself is not visible.
+!!! warning "Render the parent form's errors"
+    The honeypot defaults to `error_bubbling: true`, so its errors appear on the parent form even without a profile or
+    stealth mode. Make sure the parent form's errors are rendered. If you explicitly disable error bubbling, render the
+    field's errors separately because its row does not display them.
 
 ## Options
 
@@ -49,8 +51,20 @@ The field is not mapped to your data object, and is rendered as a text input hid
 
 HTML attributes rendered on the field. Setting this option replaces the default, so include the `style` yourself if you still want the field hidden inline, or hide it with a CSS class instead. When configured through a profile use its [`attributes`](../configuration.md#attributes) option.
 
+### `error_bubbling`
+
+**type**: `boolean` **default**: `true`
+
+Adds the errors of the field to the parent form, as the field itself is not visible.
+
 ### `mapped`
 
 **type**: `boolean` **default**: `false`
 
 The field must not be mapped to a property of your data object, so this defaults to `false`.
+
+### Inherited options
+
+This type also supports the generic options of Symfony's
+[`FormType`](https://symfony.com/doc/current/reference/forms/types/form.html), such as `label`, `required` or
+`row_attr`.

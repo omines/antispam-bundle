@@ -11,9 +11,6 @@ the validator will fail if it encounters any character in any of the configured 
 
 Can be applied to [properties or methods](https://symfony.com/doc/current/validation.html#constraint-targets).
 
-!!! warning "Requires PCRE 10.40 or later"
-    Detecting scripts relies on Unicode script support in PCRE, which requires PCRE version 10.40 or later. With an older version the validator throws a `LogicException` the first time it is used. You can check the version used by your PHP installation with `php -r 'echo PCRE_VERSION;'`, and upgrade PHP or your operating system if it is too old.
-
 ## Basic Usage
 
 === "Attributes"
@@ -74,7 +71,8 @@ Can be applied to [properties or methods](https://symfony.com/doc/current/valida
 
 Validation will fail if more than this percentage of the characters in the given value are in the configured scripts. With `0`, and `maxCharacters` not set, any character in the configured scripts fails validation.
 
-When both this option and `maxCharacters` are set, validation fails as soon as either limit is exceeded.
+When this option is greater than `0` and `maxCharacters` is set, validation fails as soon as either limit is exceeded.
+When this option is `0` and `maxCharacters` is set, only the character-count limit applies.
 
 ### `maxCharacters`
 

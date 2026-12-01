@@ -39,10 +39,24 @@ $builder->add('_validation', SubmitTimerType::class, [
 ]);
 ```
 
-!!! warning "Errors are added to the field, which is hidden"
-    A rejected submission can only show its error at form level when the timer is used through a profile with `stealth` enabled. When using the field manually make sure the errors of the field are displayed somewhere, as the field itself is not visible.
+!!! warning "Errors bubble up to the parent form"
+    The field is hidden, and its `error_bubbling` option defaults to `true`, so a rejected submission adds its error to
+    the parent form, whether the field is used through a profile or manually. Render the errors of the parent form, for
+    example with `form_errors(form)`, instead of those of the field.
 
 ## Options
+
+### `error_bubbling`
+
+**type**: `boolean` **default**: `true`
+
+Adds the errors of the field to the parent form, as the field itself is not visible.
+
+### `mapped`
+
+**type**: `boolean` **default**: `false`
+
+The field must not be mapped to a property of your data object, so this defaults to `false`.
 
 ### `min`
 
@@ -61,6 +75,11 @@ Maximum number of seconds that may have passed between rendering and submitting 
 **type**: `string` **default**: the `kernel.secret` parameter
 
 Secret used to sign the field value. Changing it invalidates all forms that were rendered before the change.
+
+### Inherited options
+
+This type also supports the generic options of Symfony's
+[`FormType`](https://symfony.com/doc/current/reference/forms/types/form.html), such as `label` or `row_attr`.
 
 !!! tip
     The full list of options defined and inherited by this form type is available running this command in your app:
