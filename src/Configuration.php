@@ -43,6 +43,7 @@ final class Configuration
 
     private static function addProfilesSection(NodeBuilder $rootNode): void
     {
+        /** @var NodeBuilder $profile */
         $profile = $rootNode
             ->arrayNode('profiles')
                 ->info('A named list of different profiles used throughout your application')
@@ -69,7 +70,6 @@ final class Configuration
         ;
 
         // Add profile subsections
-        /** @var NodeBuilder $profile */
         self::addBannedMarkupSection($profile);
         self::addBannedPhrasesSection($profile);
         self::addBannedScriptsSection($profile);
