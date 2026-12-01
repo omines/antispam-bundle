@@ -27,6 +27,7 @@ use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
@@ -100,6 +101,18 @@ class BundleTest extends KernelTestCase
         $this->expectExceptionMessage('Profile "contact" in the antispam configuration uses rate limiter "contat_minute"');
 
         (new RateLimiterReferencesPass())->process($builder);
+    }
+
+    public function testBundleRegistersRateLimiterReferencesPass(): void
+    {
+        $builder = new ContainerBuilder();
+        $bundle = new AntiSpamBundle();
+
+        $bundle->build($builder);
+
+        $passes = $builder->getCompilerPassConfig()->getBeforeOptimizationPasses();
+        self::assertContainsOnlyInstancesOf(CompilerPassInterface::class, $passes);
+        self::assertNotEmpty(array_filter($passes, static fn ($pass) => $pass instanceof RateLimiterReferencesPass));
     }
 
     public function testConfigurationDefaultsAreEmpty(): void
