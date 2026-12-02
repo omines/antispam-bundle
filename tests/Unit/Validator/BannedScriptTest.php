@@ -53,7 +53,7 @@ class BannedScriptTest extends ConstraintValidatorTestCase
     public function testMinimumPCREVersionIsSatisfied(): void
     {
         $constraint = new class(Script::Armenian) extends BannedScripts {
-            public const MINIMUM_PCRE_VERSION = '684.666';
+            public const string MINIMUM_PCRE_VERSION = '684.666';
         };
 
         $this->expectException(\LogicException::class);
