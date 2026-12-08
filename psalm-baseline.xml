@@ -25,12 +25,6 @@
   <file src="src/Configuration.php">
     <InvalidArgument>
       <code><![CDATA[$children]]></code>
-      <code><![CDATA[$profile]]></code>
-      <code><![CDATA[$profile]]></code>
-      <code><![CDATA[$profile]]></code>
-      <code><![CDATA[$profile]]></code>
-      <code><![CDATA[$profile]]></code>
-      <code><![CDATA[$profile]]></code>
     </InvalidArgument>
   </file>
   <file src="src/EventSubscriber/FormProfileSubscriber.php">
