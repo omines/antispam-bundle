@@ -22,9 +22,10 @@ use Symfony\Component\Validator\Constraint;
  * @phpstan-type UrlCountConfig array{max: int, maxIdentical: ?int}
  * @phpstan-type HoneypotConfig array{field: string, attributes: array<string, string>}
  * @phpstan-type TimerConfig array{min: int, max: int, field: string}
+ * @phpstan-type VpnDetectionConfig array{api_key: ?string, reject: string[], timeout: float}
  * @phpstan-type ProfileConfig array{banned_markup?: BannedMarkupConfig, banned_phrases?: BannedPhrasesConfig,
  *          banned_scripts?: BannedScriptsConfig, honeypot?: HoneypotConfig, max_urls?: UrlCountConfig,
- *          passive: bool, stealth: bool, timer?: TimerConfig}
+ *          passive: bool, stealth: bool, timer?: TimerConfig, vpndetection?: VpnDetectionConfig}
  */
 class Profile
 {
@@ -94,6 +95,14 @@ class Profile
     public function getTimerConfig(): ?array
     {
         return $this->config['timer'] ?? null;
+    }
+
+    /**
+     * @return ?VpnDetectionConfig
+     */
+    public function getVpnDetectionConfig(): ?array
+    {
+        return $this->config['vpndetection'] ?? null;
     }
 
     /**

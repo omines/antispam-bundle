@@ -70,3 +70,19 @@ antispam:
                 # Maximum number of identical URLs accepted per text field
                 max_identical:        null
 
+            # Look up the IP address the form is submitted from, and reject it if it is a VPN or Tor. Requires symfony/http-client
+            vpndetection:
+
+                # Your VPNDetection API key
+                api_key:              null
+
+                # Which addresses to reject, any of: vpn, tor, relay, proxy
+                reject:
+
+                    # Defaults:
+                    - vpn
+                    - tor
+
+                # Maximum number of seconds to wait for an answer, after which the form is accepted
+                timeout:              2
+

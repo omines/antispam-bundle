@@ -26,6 +26,7 @@ proven methods:
 - **[Banned scripts](validator/banned_scripts.md)**: Reject text fields that contain too many characters in scripts not
     expected by the site owners, like Cyrillic (Russian), Chinese or Arabic.
 - **[URL count](validator/url_count.md)**: Reject text fields that contain more hyperlinks than plausible.
+- **[VPN and Tor](configuration.md#vpndetection)**: Reject forms submitted through a VPN or Tor.
 
 It wraps all these methods in an easy to use and easy to apply profile system, allowing
 you to pick and match per form what methods are required.

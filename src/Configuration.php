@@ -14,6 +14,7 @@ namespace Omines\AntiSpamBundle;
 
 use Omines\AntiSpamBundle\Form\Type\SubmitTimerType;
 use Omines\AntiSpamBundle\Type\Script;
+use Omines\AntiSpamBundle\Utility\VpnDetectionClient;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -75,6 +76,7 @@ final class Configuration
         self::addHoneypotSection($profile);
         self::addTimerSection($profile);
         self::addUrlCountSection($profile);
+        self::addVpnDetectionSection($profile);
     }
 
     private static function addBannedMarkupSection(NodeBuilder $profile): void
@@ -211,6 +213,35 @@ final class Configuration
                     ->integerNode('max_identical')
                         ->info('Maximum number of identical URLs accepted per text field')
                         ->defaultNull()->min(0)
+                    ->end()
+                ->end()
+            ->end()
+        ;
+    }
+
+    private static function addVpnDetectionSection(NodeBuilder $profile): void
+    {
+        $profile
+            ->arrayNode('vpndetection')
+                ->info('Look up the IP address the form is submitted from, and reject it if it is a VPN or Tor. Requires symfony/http-client')
+                ->beforeNormalization()
+                    ->ifString()
+                    ->then(fn (string $v) => ['api_key' => $v])
+                ->end()
+                ->children()
+                    ->scalarNode('api_key')
+                        ->info('Your VPNDetection API key')
+                        ->defaultNull()
+                    ->end()
+                    ->arrayNode('reject')
+                        ->info('Which addresses to reject, any of: vpn, tor, relay, proxy')
+                        ->enumPrototype()->values(array_keys(VpnDetectionClient::FLAGS))->end()
+                        ->requiresAtLeastOneElement()
+                        ->defaultValue([VpnDetectionClient::VPN, VpnDetectionClient::TOR])
+                    ->end()
+                    ->floatNode('timeout')
+                        ->info('Maximum number of seconds to wait for an answer, after which the form is accepted')
+                        ->defaultValue(2)->min(0.1)
                     ->end()
                 ->end()
             ->end()

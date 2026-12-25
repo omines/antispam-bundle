@@ -23,11 +23,12 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\EventDispatcher\DependencyInjection\AddEventAliasesPass;
+use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
 /**
  * @phpstan-type BannedScriptsConfig array{scripts: Type\Script[], max_percentage: int, max_characters: ?int}
- * @phpstan-type AntiSpamProfile array{passive: ?bool, banned_markup: array<string, mixed>, url_count: array<string, mixed>, banned_phrases: array<string, mixed>, banned_scripts: BannedScriptsConfig}
+ * @phpstan-type AntiSpamProfile array{passive: ?bool, banned_markup: array<string, mixed>, url_count: array<string, mixed>, banned_phrases: array<string, mixed>, banned_scripts: BannedScriptsConfig, vpndetection?: array<string, mixed>}
  * @phpstan-type AntiSpamConfiguration array{enabled: bool, passive: bool, profiles: array<string, AntiSpamProfile>}
  */
 class AntiSpamBundle extends AbstractBundle
@@ -78,6 +79,10 @@ class AntiSpamBundle extends AbstractBundle
                     }
                     $profile[$key] = $newConfig;
                 }
+            }
+
+            if (isset($profile['vpndetection']) && !class_exists(HttpClient::class)) {
+                throw new \LogicException(sprintf('The antispam profile "%s" uses "vpndetection", which requires the HttpClient component. Try running "composer require symfony/http-client".', $name));
             }
 
             $id = 'antispam.profile.' . $name;

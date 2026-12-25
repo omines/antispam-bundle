@@ -8,6 +8,8 @@ form:
     mismatch_ip: 'Ihre IP-Adresse hat sich während des Absendens des Formulars geändert. Bitte versuchen Sie es erneut.'
     too_fast: 'Das Formular wurde ungewöhnlich schnell abgeschickt. Bitte warten Sie ein wenig, bevor Sie es erneut versuchen.'
     too_slow: 'Das Formular wurde ungewöhnlich langsam übermittelt. Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.'
+  vpndetection:
+    rejected: 'Dieses Formular kann nicht über ein VPN, einen Proxy oder Tor abgeschickt werden. Bitte schalten Sie die Verbindung aus und versuchen Sie es erneut.'
 
 validator:
   stealthed: 'Der übermittelte Wert konnte nicht verarbeitet werden. Bitte kontaktieren Sie uns, wenn dieses Problem weiterhin besteht.'

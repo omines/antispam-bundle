@@ -54,5 +54,15 @@ antispam:
 
       banned_phrases: ['spam']
 
-    empty:
+    vpndetection:
+      stealth: false
 
+      banned_phrases: ['spam']
+      vpndetection: 'test-key'
+
+    vpndetection_passive:
+      passive: true
+
+      vpndetection: 'test-key'
+
+    empty:

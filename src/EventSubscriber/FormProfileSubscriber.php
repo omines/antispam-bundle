@@ -22,6 +22,7 @@ use Omines\AntiSpamBundle\Form\AntiSpamFormResult;
 use Omines\AntiSpamBundle\Form\Type\HoneypotType;
 use Omines\AntiSpamBundle\Form\Type\SubmitTimerType;
 use Omines\AntiSpamBundle\Profile;
+use Omines\AntiSpamBundle\Utility\VpnDetectionClient;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
@@ -48,6 +49,7 @@ class FormProfileSubscriber implements EventSubscriberInterface, LoggerAwareInte
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly RequestStack $requestStack,
         private readonly TranslatorInterface $translator,
+        private readonly VpnDetectionClient $vpnDetection,
     ) {
     }
 
@@ -126,6 +128,8 @@ class FormProfileSubscriber implements EventSubscriberInterface, LoggerAwareInte
         $form = $event->getForm();
         $request = $this->requestStack->getMainRequest();
 
+        $this->checkIpAddress($form, $request?->getClientIp());
+
         $result = new AntiSpamFormResult($form, $this->profile);
         $this->eventDispatcher->dispatch(new FormProcessedEvent($result), AntiSpamEvents::FORM_PROCESSED);
         AntiSpam::setLastResult($result);
@@ -142,6 +146,26 @@ class FormProfileSubscriber implements EventSubscriberInterface, LoggerAwareInte
                 $message = $this->translator->trans('form.stealthed', domain: AntiSpamBundle::TRANSLATION_DOMAIN);
                 $form->addError(new AntiSpamFormError($message, 'form.stealthed'));
             }
+        }
+    }
+
+    /**
+     * This is the only check that leaves the server, so it runs last, and only for a form that passed all others.
+     *
+     * @param FormInterface<mixed> $form
+     */
+    private function checkIpAddress(FormInterface $form, ?string $ip): void
+    {
+        $config = $this->profile->getVpnDetectionConfig();
+        if (null === $config || null === $ip || !$form->isRoot() || count($form->getErrors(true)) > 0) {
+            return;
+        }
+
+        $found = array_intersect($this->vpnDetection->lookup($ip, $config['api_key'], $config['timeout']), $config['reject']);
+        if ([] !== $found) {
+            $template = 'form.vpndetection.rejected';
+            $message = $this->translator->trans($template, domain: AntiSpamBundle::TRANSLATION_DOMAIN);
+            $form->addError(new AntiSpamFormError($message, $template, cause: sprintf('The IP address %s is listed as: %s', $ip, implode(', ', $found))));
         }
     }
 

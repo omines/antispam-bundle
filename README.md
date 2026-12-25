@@ -31,6 +31,7 @@ This bundle provides you with a ton of methods to easily combat spam through tes
 - *Banned markup*: Rejects forms containing (attempts at) HTML or BBCode
 - *Banned phrases*: Reject forms containing predefined phrases
 - *URL Count*: Reject forms with too many URLs or repeated URLs in the content
+- *VPN and Tor*: Reject forms submitted through a VPN or Tor, looked up with [VPNDetection](https://vpndetection.io/?utm_source=github&utm_medium=referral&utm_campaign=integration-antispam-bundle)
 
 All components can either be used standalone or deployed through easily configured antispam profiles.
 

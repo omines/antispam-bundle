@@ -8,6 +8,8 @@ form:
     mismatch_ip: 'Votre adresse IP a changé pendant la soumission du formulaire. Veuillez réessayer.'
     too_fast: 'Le formulaire a été soumis trop rapidement. Veuillez patienter un peu avant de réessayer.'
     too_slow: 'Le formulaire a été soumis trop lentement. Veuillez recharger la page et réessayer.'
+  vpndetection:
+    rejected: 'Ce formulaire ne peut pas être envoyé via un VPN, un proxy ou Tor. Veuillez le désactiver et réessayer.'
 
 validator:
   stealthed: "La valeur soumise n'a pas pu être traitée. Veuillez nous contacter si le problème persiste."
