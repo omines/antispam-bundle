@@ -8,6 +8,8 @@ form:
     mismatch_ip: 'Het IP-adres is gewijzigd tijdens het indienen van het formulier. Probeer nogmaals.'
     too_fast: 'Het formulier werd te snel ingestuurd. Wacht een kort moment alvorens nogmaals te versturen.'
     too_slow: 'Het formulier werd te laat ingestuurd. Herlaad de pagina en probeer het nogmaals.'
+  vpndetection:
+    rejected: 'Dit formulier kan niet via een VPN, proxy of Tor worden verstuurd. Schakel deze uit en probeer het nogmaals.'
 
 validator:
   stealthed: 'De invoer kon niet worden verwerkt. Neem contact met ons op als dit probleem blijft voorkomen.'

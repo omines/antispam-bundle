@@ -71,6 +71,15 @@ The bundle provides four validators, implemented as regular Symfony constraints:
 
 They can be applied to your own classes with attributes, YAML, XML or PHP like any other constraint, and are applied automatically to text fields by a [profile](#profiles). Like Symfony's own constraints they consider `null` valid. All of them support the `passive` and `stealth` options to override the [global setting](configuration.md) for a single constraint.
 
+## IP address
+
+A profile can also look at where a form is submitted from. With [`vpndetection`](configuration.md#vpndetection) configured the client IP address is looked up when the root form is submitted, and the form is rejected with the error `form.vpndetection.rejected` if it is a VPN or Tor.
+
+This is the only measure that calls an external service, so it runs last, and only for a form that has no other errors. If the lookup fails the form is accepted, and a warning is logged to the `antispam` channel.
+
+!!! tip
+    Plenty of regular visitors use a VPN. Start with [passive mode](#passive-mode) to see in your logs how many of them submit your forms.
+
 ## Events
 
 The bundle dispatches events that allow you to react to detected spam, for example to log submissions to a database, notify someone or quarantine messages. The event names are defined as constants in `Omines\AntiSpamBundle\AntiSpamEvents`, and the event class names can also be used as event names in listeners and subscribers.

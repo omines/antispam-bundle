@@ -8,6 +8,8 @@ form:
     mismatch_ip: 'Your IP address changed while submitting the form. Please try again.'
     too_fast: 'The form was submitted unreasonably fast. Please wait a short bit before trying again.'
     too_slow: 'The form was submitted unreasonably slow. Please reload the page and try again.'
+  vpndetection:
+    rejected: 'This form cannot be submitted through a VPN, a proxy or Tor. Please turn it off and try again.'
 
 validator:
   stealthed: 'The submitted value could not be processed. Please contact us if this problem persists.'

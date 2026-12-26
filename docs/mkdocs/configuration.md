@@ -204,6 +204,49 @@ Maximum number of URLs accepted per text field.
 
 Maximum number of times the same URL is accepted per text field.
 
+### `vpndetection`
+
+Rejects forms submitted from the IP address of a VPN or Tor, as reported by [VPNDetection](https://vpndetection.io/?utm_source=github&utm_medium=referral&utm_campaign=integration-antispam-bundle). Omit the key to not look up any address. A string is accepted as shorthand for `api_key`:
+
+```yaml
+antispam:
+    profiles:
+        default:
+            vpndetection: '%env(VPNDETECTION_API_KEY)%'
+```
+
+This requires the HttpClient component, which you can install with `composer require symfony/http-client`. The lookup is only done for root forms without any other errors. Answers are cached for an hour in the default application cache, and private addresses are never looked up. If your application is behind a proxy, configure [trusted proxies](https://symfony.com/doc/current/deployment/proxies.html) first, or it will look up the address of the proxy.
+
+!!! warning "The IP address of your visitor is sent to a third party"
+    Mention this in your privacy statement where that is required. See the [terms](https://vpndetection.io/terms?utm_source=github&utm_medium=referral&utm_campaign=integration-antispam-bundle)
+    and [privacy policy](https://vpndetection.io/privacy?utm_source=github&utm_medium=referral&utm_campaign=integration-antispam-bundle)
+    of VPNDetection.
+
+#### `api_key`
+
+**type**: `string|null` **default**: `null`
+
+Your API key. A free one from the [VPNDetection console](https://app.vpndetection.io/?utm_source=github&utm_medium=referral&utm_campaign=integration-antispam-bundle) tells VPNs, Tor and relays apart, a paid one adds proxies.
+
+#### `reject`
+
+**type**: `array<string>` **default**: `['vpn', 'tor']`, at least one element
+
+Which addresses to reject:
+
+- `vpn`: commercial and other public VPN services;
+- `tor`: Tor relays, including the exit nodes;
+- `relay`: privacy relays such as iCloud Private Relay, which many regular visitors use without knowing it;
+- `proxy`: residential, datacenter, mobile, ISP and public proxies.
+
+An address for which the answer does not say whether it is in a category is accepted.
+
+#### `timeout`
+
+**type**: `float` **default**: `2`, must be `0.1` or more
+
+Maximum number of seconds to wait for an answer, after which the form is accepted.
+
 ## Default config
 
 ```yaml

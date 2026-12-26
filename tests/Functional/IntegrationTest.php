@@ -429,4 +429,52 @@ class IntegrationTest extends WebTestCase
 
         return $handler->getRecords();
     }
+
+    public function testVpnUsersAreRejected(): void
+    {
+        $formData = [
+            'basic_form[name]' => 'John Doe',
+            'basic_form[email]' => 'foo@example.org',
+            'basic_form[message]' => 'Just a normal text that should pass validation',
+        ];
+
+        // A VPN address is rejected, a relay is not in the default categories, and a private address is not looked up
+        foreach (['8.8.8.8' => true, '1.1.1.1' => false, '9.9.9.9' => false, '10.0.0.1' => false] as $ip => $rejected) {
+            self::ensureKernelShutdown();
+            $client = static::createClient(server: ['REMOTE_ADDR' => $ip]);
+            $crawler = $client->request('GET', '/en/profile/vpndetection');
+            self::assertResponseIsSuccessful();
+
+            $client->submit($crawler->filter('form[name=basic_form]')->form(), $formData);
+            if ($rejected) {
+                self::assertSelectorTextContains('.alert-danger', 'through a VPN');
+            } else {
+                self::assertSelectorNotExists('.alert-danger', "The form should be accepted from $ip");
+            }
+        }
+    }
+
+    public function testVpnUsersPassInPassiveMode(): void
+    {
+        $client = static::createClient(server: ['REMOTE_ADDR' => '8.8.8.8']);
+        $crawler = $client->request('GET', '/en/profile/vpndetection_passive');
+        $client->submit($crawler->filter('form[name=basic_form]')->form(), [
+            'basic_form[name]' => 'John Doe',
+            'basic_form[email]' => 'foo@example.org',
+            'basic_form[message]' => 'Just a normal text that should pass validation',
+        ]);
+        self::assertSelectorNotExists('.alert-danger');
+    }
+
+    public function testRejectedFormsAreNotLookedUp(): void
+    {
+        $client = static::createClient(server: ['REMOTE_ADDR' => '8.8.8.8']);
+        $crawler = $client->request('GET', '/en/profile/vpndetection');
+        $client->submit($crawler->filter('form[name=basic_form]')->form(), [
+            'basic_form[name]' => 'John Doe',
+            'basic_form[email]' => 'foo@example.org',
+            'basic_form[message]' => 'This text contains spam',
+        ]);
+        self::assertSelectorTextNotContains('body', 'through a VPN');
+    }
 }

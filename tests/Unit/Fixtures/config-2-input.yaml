@@ -1,0 +1,9 @@
+antispam:
+  profiles:
+    shorthand:
+      vpndetection: foo
+    full:
+      vpndetection:
+        api_key: bar
+        reject: [proxy]
+        timeout: 5

@@ -1,0 +1,18 @@
+passive: false
+stealth: false
+enabled: true
+profiles:
+  shorthand:
+    passive: ~
+    stealth: true
+    vpndetection:
+      api_key: foo
+      reject: [vpn, tor]
+      timeout: 2
+  full:
+    passive: ~
+    stealth: true
+    vpndetection:
+      api_key: bar
+      reject: [proxy]
+      timeout: 5
