@@ -128,7 +128,7 @@ class FormProfileSubscriber implements EventSubscriberInterface, LoggerAwareInte
         $form = $event->getForm();
         $request = $this->requestStack->getMainRequest();
 
-        $this->checkIpAddress($form, $request?->getClientIp());
+        $this->checkIpAddress($event, $request?->getClientIp());
 
         $result = new AntiSpamFormResult($form, $this->profile);
         $this->eventDispatcher->dispatch(new FormProcessedEvent($result), AntiSpamEvents::FORM_PROCESSED);
@@ -151,13 +151,10 @@ class FormProfileSubscriber implements EventSubscriberInterface, LoggerAwareInte
 
     /**
      * This is the only check that leaves the server, so it runs last, and only for a form that passed all others.
-     *
-     * @template T
-     *
-     * @param FormInterface<T> $form
      */
-    private function checkIpAddress(FormInterface $form, ?string $ip): void
+    private function checkIpAddress(PostSubmitEvent $event, ?string $ip): void
     {
+        $form = $event->getForm();
         $config = $this->profile->getVpnDetectionConfig();
         if (null === $config || null === $ip || !$form->isRoot() || count($form->getErrors(true)) > 0) {
             return;
