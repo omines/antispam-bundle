@@ -152,7 +152,9 @@ class FormProfileSubscriber implements EventSubscriberInterface, LoggerAwareInte
     /**
      * This is the only check that leaves the server, so it runs last, and only for a form that passed all others.
      *
-     * @param FormInterface<mixed> $form
+     * @template T
+     *
+     * @param FormInterface<T> $form
      */
     private function checkIpAddress(FormInterface $form, ?string $ip): void
     {

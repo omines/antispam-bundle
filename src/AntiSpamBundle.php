@@ -82,7 +82,7 @@ class AntiSpamBundle extends AbstractBundle
             }
 
             if (isset($profile['vpndetection']) && !class_exists(HttpClient::class)) {
-                throw new \LogicException(sprintf('The antispam profile "%s" uses "vpndetection", which requires the HttpClient component. Try running "composer require symfony/http-client".', $name));
+                throw new \LogicException(sprintf('The antispam profile "%s" uses "vpndetection", which requires the HttpClient component. Try running "composer require symfony/http-client".', $name)); // @codeCoverageIgnore
             }
 
             $id = 'antispam.profile.' . $name;

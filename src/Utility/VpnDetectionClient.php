@@ -24,7 +24,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  *
  * Every failure counts as "unknown", so an unreachable API or a used up quota never blocks a visitor.
  */
-class VpnDetectionClient implements LoggerAwareInterface
+final class VpnDetectionClient implements LoggerAwareInterface
 {
     use LoggerAwareTrait;
 
@@ -57,13 +57,14 @@ class VpnDetectionClient implements LoggerAwareInterface
     public function lookup(string $ip, ?string $apiKey = null, float $timeout = 2): array
     {
         // Private and reserved addresses say nothing about the visitor and never leave the server
-        if (null === $this->httpClient || false === filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE)) {
+        $httpClient = $this->httpClient;
+        if (null === $httpClient || false === filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE)) {
             return [];
         }
 
-        return $this->cache->get('antispam.vpndetection.' . hash('xxh128', $ip), function (ItemInterface $item) use ($ip, $apiKey, $timeout) {
+        return $this->cache->get('antispam.vpndetection.' . hash('xxh128', $ip), function (ItemInterface $item) use ($httpClient, $ip, $apiKey, $timeout) {
             try {
-                $response = $this->httpClient->request('GET', self::ENDPOINT . $ip, array_filter([
+                $response = $httpClient->request('GET', self::ENDPOINT . $ip, array_filter([
                     'auth_bearer' => $apiKey,
                     'headers' => ['User-Agent' => 'omines/antispam-bundle'],
                     'timeout' => $timeout,
@@ -78,9 +79,9 @@ class VpnDetectionClient implements LoggerAwareInterface
             }
             $item->expiresAfter(self::TTL_SUCCESS);
 
-            $isSet = fn (string $flag) => true === ($flags[$flag] ?? null);
+            $isSet = fn (string $flag): bool => true === ($flags[$flag] ?? null);
 
-            return array_keys(array_filter(self::FLAGS, fn (array $names) => [] !== array_filter($names, $isSet)));
+            return array_keys(array_filter(self::FLAGS, fn (array $names): bool => [] !== array_filter($names, $isSet)));
         });
     }
 }
